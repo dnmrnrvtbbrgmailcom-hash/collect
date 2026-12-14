@@ -1,0 +1,65 @@
+#!/bin/bash
+
+MAGENTA='\033[1;35m'
+CYAN='\033[1;36m'
+GREEN='\033[1;32m'
+RED='\033[1;31m'
+WHITE='\033[1;37m'
+NC='\033[0m'
+
+show_banner() {
+    clear
+    echo -e "${MAGENTA}╔══════════════════════════════════════╗${NC}"
+    echo -e "${MAGENTA}║${CYAN}      ⚡ COLLECT SYSTEM PANEL ⚡      ${MAGENTA}║${NC}"
+    echo -e "${MAGENTA}╚══════════════════════════════════════╝${NC}"
+    echo -e "${WHITE}  วันที่: $(date '+%d/%m/%Y') | เวลา: $(date '+%H:%M')${NC}"
+    echo -e "${MAGENTA}----------------------------------------${NC}"
+}
+
+while true; do
+    show_banner
+    echo -e "${CYAN}[1]${WHITE} ติดตั้งชุดเครื่องมือครบเซ็ต (PHP, Wget, Git, Python)${NC}"
+    echo -e "${CYAN}[2]${WHITE} เช็กสเปกเครื่อง & พื้นที่ว่าง (System Info)${NC}"
+    echo -e "${CYAN}[3]${WHITE} เช็กสถานะเน็ต & IP ปัจจุบัน (Network Check)${NC}"
+    echo -e "${CYAN}[4]${WHITE} ล้างไฟล์ขยะในระบบ (Clean Cache)${NC}"
+    echo -e "${RED}[0]${WHITE} ออกจากโปรแกรม${NC}"
+    echo -e "${MAGENTA}----------------------------------------${NC}"
+    read -p "👉 พิมพ์ตัวเลขเมนูที่ต้องการเลือก: " choice
+
+    case $choice in
+        1)
+            echo -e "\n${GREEN}[+] กำลังอัปเดตและติดตั้งแพ็กเกจทั้งหมด...${NC}"
+            apt update && apt upgrade -y
+            apt install php wget git python curl -y
+            echo -e "${GREEN}[✓] ติดตั้งเสร็จสมบูรณ์!${NC}"
+            read -p "กด Enter เพื่อกลับหน้าเมนู..."
+            ;;
+        2)
+            echo -e "\n${CYAN}[*] ข้อมูลระบบและพื้นที่จัดเก็บ:${NC}"
+            uname -a
+            echo -e "\n${CYAN}[*] พื้นที่หน่วยความจำ:${NC}"
+            df -h | grep -E 'Filesystem|/data|/storage'
+            read -p "กด Enter เพื่อกลับหน้าเมนู..."
+            ;;
+        3)
+            echo -e "\n${CYAN}[*] กำลังตรวจสอบ IP ภายนอก...${NC}"
+            curl -s ifconfig.me || echo "ไม่สามารถเชื่อมต่อได้"
+            echo -e "\n"
+            read -p "กด Enter เพื่อกลับหน้าเมนู..."
+            ;;
+        4)
+            echo -e "\n${GREEN}[+] กำลังทำความสะอาดแคชแพ็กเกจ...${NC}"
+            apt autoremove -y && apt clean
+            echo -e "${GREEN}[✓] ล้างไฟล์ขยะเรียบร้อย!${NC}"
+            read -p "กด Enter เพื่อกลับหน้าเมนู..."
+            ;;
+        0)
+            echo -e "\n${MAGENTA}ปิดระบบเรียบร้อย แล้วเจอกันใหม่ครับ! 👋${NC}"
+            exit 0
+            ;;
+        *)
+            echo -e "\n${RED}[!] เลือกผิดครับ กรุณาพิมพ์เฉพาะเลข 0-4${NC}"
+            sleep 1.5
+            ;;
+    esac
+done
